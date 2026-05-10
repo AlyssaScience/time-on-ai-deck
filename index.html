@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Time-on-AI Grading</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<style>
+:root {
+  --navy: #1E2761;
+  --navy-deep: #14193F;
+  --ice: #CADCFC;
+  --charcoal: #36454F;
+  --paper: #F7F7F2;
+  --accent: #C9A227;
+  --muted: #6B7280;
+}
+
+.reveal {
+  font-family: "Calibri", "Segoe UI", sans-serif;
+  font-size: 26px;
+  color: var(--charcoal);
+}
+
+.reveal .slides section {
+  text-align: left;
+  padding: 0 60px;
+}
+
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: "Georgia", serif;
+  color: var(--navy);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+
+.reveal h1 { font-size: 2.4em; line-height: 1.1; }
+.reveal h2 { font-size: 1.6em; margin-bottom: 0.4em; line-height: 1.15; }
+.reveal h3 { font-size: 1.15em; color: var(--charcoal); margin-bottom: 0.3em; }
+
+.reveal p { line-height: 1.45; }
+
+.reveal .slide-number {
+  font-size: 14px;
+  color: var(--muted);
+  background: transparent;
+}
+
+/* Title slide (background handled by data-background-color on section) */
+.title-slide { color: var(--ice); text-align: center !important; }
+.title-slide h1 { color: white; font-size: 3em; }
+.title-slide .sub { color: var(--ice); font-size: 1.3em; font-style: italic; margin-top: 0.5em; }
+.title-slide .meta { color: var(--ice); font-size: 0.9em; margin-top: 2.5em; opacity: 0.9; line-height: 1.6; }
+
+/* Section divider style (background handled by data-background-color on section) */
+.divider-slide {
+  color: white;
+  text-align: center !important;
+}
+.divider-slide h1 { color: white; font-size: 2.8em; }
+.divider-slide .quote { color: var(--ice); font-style: italic; font-size: 1.4em; max-width: 70%; margin: 0.5em auto; }
+
+/* Big stat callouts */
+.stat-row { display: flex; justify-content: space-around; align-items: flex-start; margin: 0.8em 0; gap: 30px; }
+.stat { text-align: center; flex: 1; }
+.stat .num { font-family: "Georgia", serif; font-size: 3.2em; color: var(--navy); font-weight: 700; line-height: 1; }
+.stat .num.accent { color: var(--accent); }
+.stat .label { font-size: 0.7em; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.4em; }
+
+/* Two-column layout */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; }
+
+/* Cards */
+.card {
+  background: white;
+  border-left: 4px solid var(--navy);
+  padding: 18px 22px;
+  box-shadow: 0 2px 8px rgba(30,39,97,0.08);
+}
+.card h3 { color: var(--navy); margin-top: 0; }
+.card p { margin: 0; font-size: 0.95em; }
+.card.accent-card { border-left-color: var(--accent); }
+.card.charcoal-card { border-left-color: var(--charcoal); }
+
+/* Pull quote */
+.pull-quote {
+  font-family: "Georgia", serif;
+  font-style: italic;
+  font-size: 1.5em;
+  color: var(--navy);
+  border-left: 5px solid var(--accent);
+  padding: 0.4em 0.8em;
+  margin: 0.5em 0;
+  line-height: 1.3;
+}
+
+/* Timeline */
+.timeline {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 1em 0;
+}
+.timeline .step {
+  flex: 1;
+  padding: 18px 16px;
+  background: white;
+  border-top: 4px solid var(--ice);
+  position: relative;
+}
+.timeline .step.now {
+  border-top-color: var(--accent);
+  background: #FFFCF0;
+}
+.timeline .step .when { font-size: 0.7em; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.timeline .step .what { font-size: 0.95em; color: var(--charcoal); margin-top: 6px; line-height: 1.3; }
+.timeline .arrow { display: flex; align-items: center; color: var(--ice); font-size: 1.3em; padding: 0 4px; }
+
+/* Pipeline visual */
+.pipeline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 1em 0;
+}
+.pipeline .stage {
+  background: white;
+  border: 2px solid var(--navy);
+  padding: 16px 14px;
+  text-align: center;
+  border-radius: 6px;
+}
+.pipeline .stage h3 { color: var(--navy); margin: 0 0 6px 0; font-size: 1em; }
+.pipeline .stage p { font-size: 0.78em; color: var(--muted); margin: 0; line-height: 1.3; }
+.pipeline .arrow { color: var(--navy); font-size: 1.5em; font-weight: bold; }
+
+/* Steps list */
+.steps { counter-reset: step-counter; padding: 0; }
+.steps .step-item {
+  counter-increment: step-counter;
+  padding: 10px 0 10px 60px;
+  position: relative;
+  border-bottom: 1px solid #E5E7EB;
+  font-size: 0.95em;
+}
+.steps .step-item:last-child { border-bottom: none; }
+.steps .step-item::before {
+  content: counter(step-counter);
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: white;
+  font-family: "Georgia", serif;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1em;
+}
+
+/* Capture list with monospace */
+.capture-list { list-style: none; padding: 0; }
+.capture-list li {
+  padding: 8px 0;
+  font-size: 1em;
+  border-bottom: 1px dashed #D1D5DB;
+}
+.capture-list li:last-child { border-bottom: none; }
+.capture-list .badge {
+  display: inline-block;
+  background: var(--ice);
+  color: var(--navy);
+  font-family: "Consolas", monospace;
+  font-size: 0.78em;
+  padding: 2px 8px;
+  border-radius: 3px;
+  margin-right: 10px;
+  font-weight: bold;
+}
+
+/* Mock bar chart */
+.mock-chart {
+  background: white;
+  padding: 24px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  height: 200px;
+  gap: 18px;
+  border-bottom: 2px solid var(--charcoal);
+  border-left: 2px solid var(--charcoal);
+  padding: 10px 6px 0 6px;
+  position: relative;
+}
+.bar {
+  flex: 1;
+  background: linear-gradient(to top, var(--navy), #2F3D8A);
+  position: relative;
+  border-radius: 3px 3px 0 0;
+}
+.bar .val {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8em;
+  color: var(--charcoal);
+  font-weight: bold;
+}
+.bar-labels { display: flex; gap: 18px; padding: 6px 6px 0 6px; }
+.bar-labels span { flex: 1; text-align: center; font-size: 0.78em; color: var(--muted); }
+.target-line, .cap-line {
+  position: absolute;
+  left: 0; right: 0;
+  border-top: 2px dashed;
+  font-size: 0.7em;
+  font-weight: bold;
+  text-align: right;
+  padding-right: 6px;
+}
+.target-line { border-color: var(--accent); color: var(--accent); }
+.cap-line { border-color: #B91C1C; color: #B91C1C; }
+
+/* Source caption */
+.caption { font-size: 0.7em; color: var(--muted); margin-top: 1em; font-style: italic; }
+
+/* Section header bar */
+.section-tag {
+  display: inline-block;
+  background: var(--ice);
+  color: var(--navy);
+  font-size: 0.7em;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 2px;
+  margin-bottom: 0.6em;
+  font-weight: bold;
+}
+
+ul.clean { list-style: none; padding: 0; }
+ul.clean li {
+  padding: 8px 0 8px 20px;
+  position: relative;
+  font-size: 0.98em;
+  line-height: 1.45;
+  border-left: 3px solid var(--accent);
+  margin-bottom: 6px;
+  padding-left: 14px;
+}
+ul.clean li:last-child { margin-bottom: 0; }
+
+.closing-slide {
+  color: white;
+  text-align: center !important;
+}
+.closing-slide h1 { color: white; }
+.closing-slide .thesis {
+  font-family: "Georgia", serif;
+  font-size: 1.7em;
+  line-height: 1.4;
+  color: white;
+  max-width: 85%;
+  margin: 0 auto;
+}
+.closing-slide .thesis em { color: var(--accent); font-style: italic; }
+.closing-slide .tag { color: var(--ice); font-size: 1em; margin-top: 1.5em; font-style: italic; }
+
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============== SLIDE 1: TITLE ============== -->
+<section class="title-slide" data-background-color="#1E2761">
+  <h1>Time-on-AI Grading</h1>
+  <div class="sub">AI-Estimated Effort for Open-Ended Student Projects</div>
+  <div class="meta">
+    Paper by Geoffrey Challen<br>
+    University of Illinois Urbana-Champaign &middot; CS 124<br><br>
+    Presented by Nancy Jia and Alyssa Kalish
+  </div>
+  <aside class="notes">
+    Welcome. Today we are presenting a paper from Geoffrey Challen at Illinois about a really clever response to the AI coding problem in CS education. The short version: instead of trying to AI-proof their assignments, they redesigned the whole assessment model around how much time students spend working with AI. About 400 students, real Android apps, and a brand new way of grading. We will walk you through what they did and what they found.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 2: HOOK / OLD MODEL ============== -->
+<section>
+  <div class="section-tag">The Old Model</div>
+  <h2>Traditional Assignments Reward Speed</h2>
+  <div class="pull-quote">Hold the project constant, let time vary.</div>
+  <p style="margin-top: 1em;">Same assignment for everyone. Some students finish in a few hours. Others struggle for days. When you grade the output, you are implicitly grading <strong>speed</strong>, not learning.</p>
+  <p style="color: var(--muted); margin-top: 0.8em;">A slower student who learned more can earn a lower grade than a faster student who learned less.</p>
+  <aside class="notes">
+    Start here. Programming courses have used the same model for decades: write a specification, give it to every student, grade what comes out the other end. Sounds fair. But think about what it actually rewards. Same project, but time varies wildly. Some students wrap it up in three hours, others grind for three days. When you grade the output you are implicitly grading speed. A slower student who actually learned more can earn a lower grade on the assignment than a fast student who learned less. That is the deeper flaw, before AI even shows up. Let me give them a beat to think about that.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 3: AI BREAKS IT ============== -->
+<section>
+  <div class="section-tag">Then AI Showed Up</div>
+  <h2>And It Got Worse</h2>
+  <div class="card accent-card" style="margin: 0.5em 0;">
+    <h3>Claude Code finished the prior CS 124 project from the test suites alone.</h3>
+    <p style="color: var(--muted); margin-top: 8px;">No specification. No instructions. Just resubmit to the autograder until the score goes up.</p>
+  </div>
+  <div class="stat-row" style="margin: 0.8em 0;">
+    <div class="stat">
+      <div class="num accent">1&ndash;2 hours</div>
+      <div class="label">for the professor and course staff<br>to finish the project with Claude</div>
+    </div>
+    <div class="stat">
+      <div class="label" style="margin: 0 0 6px 0;">for a project that is supposed<br>to take students</div>
+      <div class="num" style="margin-top: 0;">weeks</div>
+    </div>
+  </div>
+  <aside class="notes">
+    Now add AI to the picture. Claude Code, Anthropic's coding agent, can take a written specification and produce working code. The CS 124 team tested it on their own assignments. Claude Code completed the prior project from the test suite alone, no specification needed. And here is what makes it worse: students do not even need Claude to get it right on the first pass. They can submit, see what failed, ask Claude to fix it, and resubmit, over and over until the score goes up. The autograder itself becomes the spec. It is not just a one-off either. The professor and several course staff tested it, and it took them between one and two hours each to finish the full assignment with Claude. That same project is supposed to take students multiple weeks. So this is not a small efficiency gain, it is an order-of-magnitude collapse. The whole specification-based assignment model breaks. We will get into what we tried in response on the next slide. The point of this one is just: AI completely broke the assumption that finishing a project is evidence of doing the work.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 4: TIMELINE ============== -->
+<section>
+  <div class="section-tag">How CS 124 Got Here</div>
+  <h2>Three Years, Three Models</h2>
+  <div class="timeline">
+    <div class="step">
+      <div class="when">Earlier</div>
+      <div class="what"><strong>MP with AI partnership</strong><br>Same project, AI allowed as a collaborator</div>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div class="step">
+      <div class="when">Fall 2025</div>
+      <div class="what"><strong>AI usage, no public testcases</strong><br>Tried to "blur" the specifications</div>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div class="step now">
+      <div class="when">Now (Spring 2026)</div>
+      <div class="what"><strong>My Project</strong><br>No specified theme, AI-native, every student builds their own app</div>
+    </div>
+  </div>
+  <div style="margin-top: 0.9em; background: #FAFAFA; border-left: 4px solid var(--charcoal); padding: 12px 18px;">
+    <p style="font-size: 0.78em; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin: 0 0 6px 0;">Student feedback, Fall 2025</p>
+    <p style="font-family: Georgia, serif; font-style: italic; font-size: 1.05em; color: var(--charcoal); margin: 0; line-height: 1.4;">"I didn't build it, AI did." &nbsp;&middot;&nbsp; "I just completely rely on the coding agent and I don't know how to complete the code without it. That makes me feel pretty bad."</p>
+  </div>
+
+  <div class="card" style="margin-top: 0.7em;">
+    <h3>Tweaks were not enough.</h3>
+    <p>Along the way the team rewrote quizzes, changed grading weights, added hidden test cases, and limited how often students could resubmit, all as means to outpace AI. Every signal pointed to the same conclusion: a structural change was needed, not another tweak.</p>
+  </div>
+  <aside class="notes">
+    Here is how the assignment has evolved over the last few semesters. They started with a traditional MP, then opened up AI as a partnership tool, then tried hiding the testcases when AI started just doing the work. Each step they tightened up the specification to outpace AI, and AI kept catching up. And it was not just the project. Along the way the team also rewrote quizzes, changed grading weights, added hidden test cases, and limited how often students could resubmit so they could not just iterate Claude against the autograder until it passed. All means to the same end: keep traditional assessment ahead of AI. The student feedback callout is from the Fall 2025 cohort, when AI was allowed on traditional scaffolded projects. Real student voices: "I didn't build it, AI did." "I just completely rely on the coding agent and I don't know how to complete the code without it. That makes me feel pretty bad." Another student called the focus on AI in an intro course "extremely misplaced." Students were not happy. They knew they were not learning. Every signal kept coming back the same: tweaks were not going to be enough, the team needed a structural change. The "now" column is what this paper is about: no specified theme, every student picks their own, AI built in from day one.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 5: THE PIVOT ============== -->
+<section>
+  <div class="section-tag">The Pivot</div>
+  <h2 style="font-size: 1.9em; line-height: 1.1;">Why shouldn't every student build their own app?</h2>
+  <p style="color: var(--muted); font-style: italic; margin-top: 0.2em;">Pedagogically obvious. Operationally impossible. Until now.</p>
+  <div class="two-col" style="margin-top: 0.8em;">
+    <div class="card charcoal-card">
+      <h3 style="color: var(--charcoal);">Before AI: Infeasible</h3>
+      <p>Grading 400 unique projects meant no shared specification, no autograder, and manual review at impossible scale.</p>
+      <p style="margin-top: 8px; color: var(--muted);">So everyone got the same assignment.</p>
+    </div>
+    <div class="card accent-card">
+      <h3 style="color: var(--accent);">After AI: Now Possible</h3>
+      <p>Session logs capture every student-agent interaction. An LLM can read those logs and estimate effort.</p>
+      <p style="margin-top: 8px; color: var(--muted);">Each student can have their own project <em>and</em> a fair grade.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    Here is the framing question. Why shouldn't every student build their own app? Pedagogically, that is the obvious right answer. Real product thinking, real ownership, real motivation. The reason we have not done it for forty years of CS education is operational. If you have 400 students each building something different, there is no shared specification, no shared test suite, no autograder. Manual grading would be slow, expensive, and noisy. So we settled. Everyone got the same project. Now AI changes the math on both sides. Students use AI to build, which means each one can take on a unique, ambitious project. And the team uses AI to grade, by reading the session logs that capture every interaction and estimating effort. The blocker that made unique projects ungradable is gone. To put a finer point on it: first-semester students who have never programmed before are now building real, functional Android apps. That used to be impossible at this level.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 6: AI AS COLLABORATOR ============== -->
+<section>
+  <div class="section-tag">Reframing AI</div>
+  <h2>From Threat to Collaborator</h2>
+  <div class="three-col" style="margin-top: 1em;">
+    <div class="card">
+      <h3>Idea Formulation</h3>
+      <p>Students decide what to build, scope it, and defend it.</p>
+    </div>
+    <div class="card">
+      <h3>Communication<br>with AI</h3>
+      <p>Prompting, planning, course-correcting, and recognizing when the agent is wrong.</p>
+    </div>
+    <div class="card">
+      <h3>Real Product Thinking</h3>
+      <p>Screens, features, data, users. Not just "make the test pass."</p>
+    </div>
+  </div>
+  <p style="margin-top: 1.2em; color: var(--muted); font-style: italic;">Skills that follow students past graduation.</p>
+  <aside class="notes">
+    What this teaches is more honest about what software work actually looks like now. Three things. First, idea formulation: students have to decide what to build. Real product decisions. Second, communication with AI agents: prompting, planning, recognizing when Claude is going off the rails and reining it in. Third, real product thinking: screens, features, data, who is going to use this. None of this is what a traditional MP teaches. This is what they will actually do at their first job. AI moves from being the threat to the assignment, to being the collaborator they need to learn to work with.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 7: PIPELINE OVERVIEW ============== -->
+<section>
+  <div class="section-tag">The Pipeline</div>
+  <h2>The Whole Semester is the Project</h2>
+  <!-- Semester bar visual -->
+  <div style="margin-top: 0.6em; display: flex; align-items: stretch; height: 42px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-radius: 4px; overflow: hidden;">
+    <div style="flex: 8; background: var(--ice); display: flex; align-items: center; justify-content: center; color: var(--navy); font-weight: bold; font-size: 0.85em;">
+      Weeks 1&ndash;8: Plan
+    </div>
+    <div style="flex: 7; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.85em;">
+      Weeks 9&ndash;15: Build
+    </div>
+  </div>
+  <p style="font-size: 0.8em; color: var(--muted); margin-top: 4px; margin-bottom: 0.7em;">First half: structured prep. Second half: implementation with Claude.</p>
+
+  <div class="pipeline">
+    <div class="stage">
+      <h3>1. Human Feedback</h3>
+      <p>Brainstorming pairs, idea rotations, partner pitches</p>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div class="stage">
+      <h3>2. Plan with Claude</h3>
+      <p>Structured planning conversation produces <code>PLAN.md</code></p>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div class="stage">
+      <h3>3. Build with Claude</h3>
+      <p>Implementation, with logs captured automatically</p>
+    </div>
+  </div>
+  <p style="margin-top: 0.8em; font-size: 0.95em;">Plus a two-minute elevator pitch and an Android setup session before they write a line of code.</p>
+  <aside class="notes">
+    Now the structure that makes this work. The whole semester is the project. The first eight weeks of the term are spent planning. Students do not write a single line of implementation code in those eight weeks. Then the last seven weeks are the build phase, working with Claude. Walk through the three phases. First, human feedback: students pair up, interview each other through guided questions, generate multiple ideas, then rotate through partners pitching and refining. Lots of human-to-human iteration before AI enters the picture. Second, planning conversation with Claude. Structured: bring your idea, talk through feasibility and scope, and the conversation produces a PLAN.md document with key screens, core features, data requirements. Third, the actual building. There is also a two-minute elevator pitch and an Android setup session in between. By the time they hit implementation in week nine, they have a defended idea and a real plan. That is the difference between this and aimless prompting.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 8: HOLD TIME CONSTANT (DIVIDER) ============== -->
+<section class="divider-slide" data-background-color="#1E2761">
+  <h1>Hold time constant.</h1>
+  <h1 style="color: var(--accent); margin-top: 0.2em;">Let outcomes vary.</h1>
+  <div class="quote" style="margin-top: 1.2em;">Time isn't a perfect proxy for learning.<br>But after AI, output is a worse metric than before.</div>
+  <aside class="notes">
+    This is the philosophical pivot, and the heart of the paper. Traditional grading: hold the assignment constant, let time vary, grade the output. New model: hold time constant, let outcomes vary, grade the time invested. A complete inversion. Grounded in education research: Carroll's 1963 model says learning is a function of time engaged at appropriate difficulty, and labor-based grading research shows effort-focused assessment improves motivation.
+
+    Be honest here. Time is not a perfect measure of learning. A student fighting environment bugs for an hour learns something different from a student iterating on a working app for an hour. We know that. But output never measured learning either, it measured who finished. And after AI, "who finished" is a much weaker signal because Claude can finish for you in minutes. Both proxies are flawed. Time is the less-broken one given the constraints we are now in. We are not claiming a perfect grading model. We are claiming a better one.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 9 (was 10A): FROM LOGS TO HOURS ============== -->
+<section>
+  <div class="section-tag">Grading Innovation</div>
+  <h2>From Logs to Hours</h2>
+
+  <!-- Input chip -->
+  <div style="display: flex; align-items: center; gap: 8px; margin-top: 0.4em;">
+    <span style="background: var(--charcoal); color: white; font-size: 0.7em; font-weight: bold; letter-spacing: 1.5px; padding: 4px 10px; border-radius: 3px; text-transform: uppercase;">Input</span>
+    <span style="font-size: 0.85em; color: var(--muted); font-style: italic;">Raw Claude Code session logs (JSONL)</span>
+  </div>
+
+  <!-- Visual flow -->
+  <div style="display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 0.5em; position: relative;">
+
+    <!-- Step 1 -->
+    <div style="background: white; padding: 18px 16px 16px 16px; box-shadow: 0 3px 10px rgba(30,39,97,0.12); border-radius: 6px; position: relative; overflow: hidden;">
+      <div style="position: absolute; top: -10px; right: -8px; font-family: Georgia, serif; font-size: 5em; font-weight: bold; color: rgba(30,39,97,0.06); line-height: 1;">1</div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; position: relative;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: white; font-family: Georgia, serif; font-weight: bold; display: flex; align-items: center; justify-content: center; font-size: 1.05em; box-shadow: 0 2px 6px rgba(30,39,97,0.3);">1</div>
+        <div style="font-weight: bold; color: var(--navy); font-size: 0.98em;">Daily Windows</div>
+      </div>
+      <p style="font-size: 0.8em; line-height: 1.4; color: var(--charcoal); margin: 0; position: relative;">Logs split by day, aligned to midnight Central Time. Each window represents one work session.</p>
+    </div>
+
+    <div style="display: flex; align-items: center; color: var(--navy); font-size: 1.8em; font-weight: bold;">&rsaquo;</div>
+
+    <!-- Step 2 -->
+    <div style="background: white; padding: 18px 16px 16px 16px; box-shadow: 0 3px 10px rgba(30,39,97,0.12); border-radius: 6px; position: relative; overflow: hidden;">
+      <div style="position: absolute; top: -10px; right: -8px; font-family: Georgia, serif; font-size: 5em; font-weight: bold; color: rgba(30,39,97,0.06); line-height: 1;">2</div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; position: relative;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: white; font-family: Georgia, serif; font-weight: bold; display: flex; align-items: center; justify-content: center; font-size: 1.05em; box-shadow: 0 2px 6px rgba(30,39,97,0.3);">2</div>
+        <div style="font-weight: bold; color: var(--navy); font-size: 0.98em;">GPT-5 Estimates</div>
+      </div>
+      <p style="font-size: 0.8em; line-height: 1.4; color: var(--charcoal); margin: 0; position: relative;">The transcript goes to GPT-5. It returns an estimate of active development time.</p>
+    </div>
+
+    <div style="display: flex; align-items: center; color: var(--navy); font-size: 1.8em; font-weight: bold;">&rsaquo;</div>
+
+    <!-- Step 3 -->
+    <div style="background: #FFFCF0; padding: 18px 16px 16px 16px; box-shadow: 0 3px 10px rgba(201,162,39,0.18); border-radius: 6px; position: relative; overflow: hidden;">
+      <div style="position: absolute; top: -10px; right: -8px; font-family: Georgia, serif; font-size: 5em; font-weight: bold; color: rgba(201,162,39,0.12); line-height: 1;">3</div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; position: relative;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: white; font-family: Georgia, serif; font-weight: bold; display: flex; align-items: center; justify-content: center; font-size: 1.05em; box-shadow: 0 2px 6px rgba(201,162,39,0.4);">3</div>
+        <div style="font-weight: bold; color: var(--accent); font-size: 0.98em;">Grounded in PLAN.md</div>
+      </div>
+      <p style="font-size: 0.8em; line-height: 1.4; color: var(--charcoal); margin: 0; position: relative;">The student's plan rides along with every estimate, so the model judges <em>this</em> student's project, not a generic one.</p>
+    </div>
+
+  </div>
+
+  <!-- Output chip -->
+  <div style="display: flex; align-items: center; gap: 8px; margin-top: 0.5em; justify-content: flex-end;">
+    <span style="font-size: 0.85em; color: var(--muted); font-style: italic;">An estimated hours value, per student, per day</span>
+    <span style="background: var(--navy); color: white; font-size: 0.7em; font-weight: bold; letter-spacing: 1.5px; padding: 4px 10px; border-radius: 3px; text-transform: uppercase;">Output</span>
+  </div>
+
+  <!-- Outcome callout -->
+  <div style="margin-top: 0.6em; background: var(--navy); color: white; padding: 14px 22px; border-radius: 6px; display: flex; align-items: center; gap: 16px; box-shadow: 0 4px 14px rgba(30,39,97,0.25);">
+    <div style="font-size: 2em; line-height: 1;">&#9201;</div>
+    <div>
+      <div style="font-size: 1em; font-weight: bold;">Students see their graded effort in near real-time,</div>
+      <div style="font-size: 0.85em; color: var(--ice);">within minutes of their submission.</div>
+    </div>
+  </div>
+
+  <aside class="notes">
+    Now the technical core, broken into two slides. First, where the data comes from. Claude Code already writes detailed session logs as it runs, in a format called JSONL. Every conversational turn between the student and the agent is captured. Every tool invocation. Every file edit. Token usage and timestamps for all of it. From the student's perspective this is invisible: a Claude Code hook quietly copies the transcripts into a hidden folder in the repository, and a pre-commit Git hook stages them so they get committed alongside the code. Students just push their code. The logs come along for the ride.
+
+    Then the pipeline I am showing here. Three pieces, in flow. One: ingestion reads the raw log files and partitions them into daily windows aligned to midnight Central Time. Each window is essentially one work session. Two: each window's transcript goes to GPT-5, which estimates active development hours. Three, the key insight: the student's PLAN.md is sent along with every estimate. So the model is not asking "in general, how much work is in this transcript," it is asking "given that this student is building this specific app, how much active development time does this represent." That grounding matters. The whole loop, push to feedback, takes minutes. Students see their graded effort in near real-time. About one minute on this slide.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 10B: PIPELINE - RELIABILITY ============== -->
+<section>
+  <h2>Making the AI's Estimates Trustworthy</h2>
+  <p style="color: var(--muted); margin-top: -0.3em;">Three safeguards keep the grading stable enough to base credit on.</p>
+  <div class="three-col" style="margin-top: 1em;">
+    <div class="card">
+      <h3>Splitting Long Sessions</h3>
+      <p>If a coding session has many back-and-forth messages between student and Claude, we split it into smaller chunks before scoring, then add the pieces back together. Nothing gets lost in a too-long conversation.</p>
+    </div>
+    <div class="card">
+      <h3>Asking Three Times</h3>
+      <p>The AI's answers are slightly random, so we ask it to estimate the same chunk three separate times and average the results. That smooths out any one weird reading.</p>
+    </div>
+    <div class="card accent-card">
+      <h3>Hours Only Go Up</h3>
+      <p>Once a student has earned credit for a stretch of time, re-running the estimate can never <em>lower</em> it. They never log in and find their hours have shrunk overnight.</p>
+    </div>
+  </div>
+  <p class="caption" style="margin-top: 1em;">There's also a sanity check: estimates are bounded by the actual elapsed time in the logs, ignoring long idle gaps.</p>
+  <aside class="notes">
+    Second technical slide. The obvious worry with grading on AI output is: AI models are noisy, can you really stake a grade on this. Three safeguards in plain terms. First, splitting long sessions. If a coding session is really long, with lots of back-and-forth messages between the student and Claude, we split it into smaller chunks, score each chunk, and add them up. That keeps anything from getting lost in a conversation that is too long for the model to read in one pass. Second, asking three times. AI models give slightly different answers each time we ask, so we ask three separate times and average. That smooths out random variance. Third, hours only go up. Once a student earns credit for a window of time, we will never lower it on a re-run. They never log in and find their hours have shrunk overnight. The technical name for this in computer science is a "ratchet," like a ratchet wrench that only turns one direction. There is also a sanity check at the end: the AI's estimate is bounded by the actual elapsed time in the logs, ignoring long idle gaps. None of this makes the estimates perfect, but together they make the system stable enough to grade on.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 11: GRADING MODEL ============== -->
+<section>
+  <h2>18 Hours = Full Effort Credit</h2>
+  <div class="stat-row" style="margin-top: 0.6em;">
+    <div class="stat">
+      <div class="num">18</div>
+      <div class="label">hours of effort = full credit</div>
+    </div>
+    <div class="stat">
+      <div class="num accent">4</div>
+      <div class="label">hours per week target</div>
+    </div>
+    <div class="stat">
+      <div class="num">8</div>
+      <div class="label">hours per week cap</div>
+    </div>
+  </div>
+  <div class="three-col" style="margin-top: 1em;">
+    <div class="card">
+      <h3>The cap prevents cramming.</h3>
+      <p>You cannot save eighteen hours for the final week.</p>
+    </div>
+    <div class="card accent-card">
+      <h3>The target sets expectations.</h3>
+      <p>Steady, consistent investment over the term.</p>
+    </div>
+    <div class="card">
+      <h3>Feedback is real-time.</h3>
+      <p>After every push, students see a bar chart of their weekly hours with target and cap lines drawn in.</p>
+    </div>
+  </div>
+  <div class="pull-quote" style="margin-top: 0.8em; font-size: 1.05em;">Invest the time, earn the credit.</div>
+  <p class="caption" style="margin-top: 0.4em; margin-bottom: 0;">Project = 20% of the course grade. Effort credit covers 18%. A video submission and a peer review of other projects each add 1%.</p>
+  <p style="margin-top: 6px; font-size: 0.85em; color: var(--navy); font-weight: 600;">The other 80% is classical CS fundamentals, assessed via in-person quizzes.</p>
+  <aside class="notes">
+    Quick context first: the project we are talking about is twenty percent of the course grade. The other eighty percent is still traditional CS fundamentals: clear thinking, problem decomposition, reading and writing code by hand, all assessed via in-person quizzes at the university's computer-based testing facility. Students are not getting a free pass. They are still being tested rigorously on the basics. What is new is just this twenty percent piece, where the project is graded on effort instead of output.
+
+    Within that twenty percent: eighteen hours of estimated effort earns full credit on the time-based portion. The remaining two points come from a required video submission about the project and a peer review of other students' projects, one percent each. Those additions encourage students to actually finish something presentable and to look at what their peers built. Within the time piece itself: a target of about four hours per week, a cap of eight per week. The cap matters: you cannot cram eighteen hours into the final week. It forces consistent effort. The target tells students what investment looks like. And the part that makes the whole system feel fair: feedback is real-time. After every push, students see a bar chart of their weekly hours with target and cap lines drawn in. No mystery about what they need to do. Invest the time, earn the credit.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 12: EARLY RESULTS ============== -->
+<section>
+  <div class="section-tag">Early Results</div>
+  <h2>Three Weeks In</h2>
+  <div class="stat-row" style="margin-top: 0.6em;">
+    <div class="stat">
+      <div class="num">401</div>
+      <div class="label">students enrolled</div>
+    </div>
+    <div class="stat">
+      <div class="num">375</div>
+      <div class="label">with effort estimates</div>
+    </div>
+    <div class="stat">
+      <div class="num accent">10.3h</div>
+      <div class="label">median hours logged</div>
+    </div>
+    <div class="stat">
+      <div class="num">2.7M</div>
+      <div class="label">raw log lines ingested</div>
+    </div>
+  </div>
+  <div class="card accent-card" style="margin-top: 0.9em;">
+    <h3>A working system <em>and</em> an unprecedented dataset.</h3>
+    <p>1.2M conversational turns between novice programmers and an AI agent, captured in production.</p>
+  </div>
+  <p class="caption">Snapshot from April 14, 2026. Project launched March 24.</p>
+  <aside class="notes">
+    The numbers, snapshot from April fourteenth. 401 students enrolled. 388 had created repositories. 375 had session logs with effort estimates. Median student had logged 10.3 cumulative hours after three weeks of implementation, which is right on track for the four-per-week target. The pipeline ingested 7,395 session files and 2.7 million raw log lines, parsed down to 1.2 million conversational turns between students and the agent. That second number is what excites me almost more than the grading itself. This is a dataset of how novice programmers interact with AI coding agents at scale, and it does not really exist anywhere else. We will see what students are actually building on the next slide.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 14: DUCKIES SHOWCASE ============== -->
+<section>
+  <div class="section-tag">The Duckies Showcase</div>
+  <h2>What Students Are Actually Building</h2>
+  <p style="color: var(--muted); font-style: italic; margin-top: -0.2em;">Three winners from this semester's category awards.</p>
+
+  <div class="three-col" style="margin-top: 0.8em;">
+
+    <div class="card">
+      <div style="display: inline-block; background: var(--accent); color: white; font-size: 0.7em; font-weight: bold; padding: 3px 8px; border-radius: 3px; margin-bottom: 6px;">WINNER</div>
+      <h3 style="color: var(--navy); margin-top: 4px;">Best Research Workflow App</h3>
+      <p style="font-weight: bold; font-size: 0.9em; margin: 4px 0;">Meer Wahid Ali</p>
+      <p style="font-style: italic; color: var(--charcoal); font-size: 0.88em; margin: 4px 0 6px 0;">"Keeping complex lab experiments on schedule and organized"</p>
+      <p style="font-size: 0.82em; color: var(--muted); line-height: 1.35;">An Android lab assistant for materials science: scheduling, tracking, and logging multi-day experiments with calendars, stats, and CSV export.</p>
+      <p style="font-size: 0.7em; color: var(--muted); margin-top: 6px; letter-spacing: 0.5px;">24 HOURS &middot; 2 CHALLENGES &middot; 3 REVIEWS</p>
+    </div>
+
+    <div class="card accent-card">
+      <div style="display: inline-block; background: var(--accent); color: white; font-size: 0.7em; font-weight: bold; padding: 3px 8px; border-radius: 3px; margin-bottom: 6px;">WINNER</div>
+      <h3 style="color: var(--accent); margin-top: 4px;">Best Personal Fitness App</h3>
+      <p style="font-weight: bold; font-size: 0.9em; margin: 4px 0;">Nazli Okus</p>
+      <p style="font-style: italic; color: var(--charcoal); font-size: 0.88em; margin: 4px 0 6px 0;">"Your smart, personalized workout coach in your pocket"</p>
+      <p style="font-size: 0.82em; color: var(--muted); line-height: 1.35;">A workout app that recommends, tracks, and guides workouts with history, education, and customizable settings.</p>
+      <p style="font-size: 0.7em; color: var(--muted); margin-top: 6px; letter-spacing: 0.5px;">23 HOURS &middot; 1 CHALLENGE &middot; 6 REVIEWS</p>
+    </div>
+
+    <div class="card">
+      <div style="display: inline-block; background: var(--accent); color: white; font-size: 0.7em; font-weight: bold; padding: 3px 8px; border-radius: 3px; margin-bottom: 6px;">WINNER</div>
+      <h3 style="color: var(--navy); margin-top: 4px;">Best Game Design</h3>
+      <p style="font-weight: bold; font-size: 0.9em; margin: 4px 0;">Rishi Suresh</p>
+      <p style="font-style: italic; color: var(--charcoal); font-size: 0.88em; margin: 4px 0 6px 0;">"Run the illegal server, outplay the raids"</p>
+      <p style="font-size: 0.82em; color: var(--muted); line-height: 1.35;">A lore-rich, card-based resource management game with deep, interconnected systems and a polished UI.</p>
+      <p style="font-size: 0.7em; color: var(--muted); margin-top: 6px; letter-spacing: 0.5px;">37 HOURS &middot; 2 CHALLENGES &middot; 6 REVIEWS</p>
+    </div>
+
+  </div>
+
+  <p class="caption" style="margin-top: 0.8em;">Twelve winners total, with nominees per category. Categories and winners are picked by an AI evaluation that combines peer review scores, project judgment, and logged effort. Full gallery at <a href="https://www.cs124.org/duckies" style="color: var(--navy); font-weight: bold;">cs124.org/duckies</a>.</p>
+
+  <aside class="notes">
+    These are three of the category winners from this semester's Duckies showcase, the public gallery of finished projects. I picked them to show the range. On the left, Meer Wahid Ali built an Android lab assistant for materials science research, tracking multi-day experiments with calendars, stats, and CSV export. Domain-specific, useful, well-presented. In the middle, Nazli Okus built a personalized fitness coach with a polished multi-screen UX. On the right, Rishi Suresh built a card-based resource management game, lore-rich and tightly designed. Different students, different ideas, different scopes, all built with Claude inside the same effort-graded structure. The hours figure under each card is the time-on-AI estimate from the system we just walked through. How are these picked? Briefly: every peer review is rated by an AI on enthusiasm, specificity, and award-worthiness, with mentor reviews weighted more heavily. Each project also gets a separate AI judgment on craftsmanship, ambition, and clarity. Those scores are blended, factor in logged effort, and produce twelve winners with nominees per category. We do not need to dwell on the awards process; the point is that the showcase makes the effort visible. Full gallery is at cs124.org slash duckies.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 15: CHALLENGES + FUTURE ============== -->
+<section>
+  <h2>Open Questions and Where This Goes Next</h2>
+  <div class="two-col" style="margin-top: 0.8em;">
+    <div>
+      <h3 style="color: var(--charcoal);">Honest Challenges</h3>
+      <ul class="clean">
+        <li>LLM estimation imprecision</li>
+        <li>Students forget to push their logs</li>
+        <li>Does time correlate with learning? Carroll says yes, at appropriate difficulty. Fighting environment bugs is not the same as iterating on a working app.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color: var(--accent);">Where This Goes Next</h3>
+      <ul class="clean">
+        <li>We can already inspect students' actual messages to the agent. That gives us a direct read on the <em>quality</em> of their effort, not just the duration.</li>
+        <li>Identify struggling students early, before they fall behind</li>
+        <li>Assess AI collaboration skills directly</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    Be candid on the left. LLM estimation is not perfectly precise. Students forget to push their logs and lose credit they earned. And the deepest assumption, that time correlates with learning, is not airtight. Carroll's model says it works for engaged time at appropriate difficulty, but a student fighting a broken Android emulator for two hours is learning something very different from a student iterating on a working app. Then pivot to the right column, and this is important: it is not all hypothetical future work. They already have the data. Every message a student sent to the agent is captured. That means they can already look at the content of those messages and start to distinguish productive from unproductive effort, not just count time. From there, flagging struggling students early and assessing AI collaboration as a real skill both become doable. The pieces are in place.
+  </aside>
+</section>
+
+<!-- ============== SLIDE 16: CLOSING ============== -->
+<section class="closing-slide" data-background-color="#1E2761">
+  <div class="thesis">
+    AI assessment tools can unlock pedagogical models<br>
+    that were <em>previously infeasible at scale.</em>
+  </div>
+  <div class="tag">Not a workaround for AI disruption.<br>An AI-enabled improvement.</div>
+  <aside class="notes">
+    Land the thesis. The big idea here is not that they figured out how to grade in a world with AI. It is that AI itself enabled a kind of pedagogy, independent projects with effort-based grading, that was previously impossible at scale. You could not manually estimate time-on-task for 400 unique projects. AI can. So this is not a defensive workaround for AI disruption. It is an AI-enabled improvement on what we used to be able to do. Thanks. Happy to take questions.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  slideNumber: 'c/t',
+  width: 1280,
+  height: 800,
+  margin: 0.06,
+  transition: 'fade',
+  controls: true,
+  progress: true,
+  plugins: [ RevealNotes ]
+});
+</script>
+</body>
+</html>
